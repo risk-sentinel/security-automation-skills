@@ -53,27 +53,64 @@ npx skills add risk-sentinel/security-automation-skills --skill inspec-profile-b
 Skills can also be copied directly into your agent's skills directory — each is
 a self-contained folder with a `SKILL.md` and its references.
 
+## The schemas this works in
+
+Four machine-readable schemas carry compliance work. They are **not a pipeline**
+— they are the formats the work is expressed in, and conversion runs in several
+directions depending on what you have and what you need.
+
+| Schema | What it expresses |
+|---|---|
+| **XCCDF** | Guidance — benchmarks and rules, as published |
+| **InSpec / CINC profile** | Executable checks — the rule made runnable |
+| **HDF** | Results — findings from any tool, normalized to one shape |
+| **OSCAL** | Controls and authorization — catalogs, profiles, component definitions, assessment plans and results, POA&Ms |
+
+How they actually relate:
+
+- **XCCDF is an input and an output.** A published benchmark seeds profile data;
+  a profile's coverage can be expressed back as XCCDF.
+- **HDF is the results lingua franca**, and most of what lands in it never came
+  from an InSpec run at all — static analysis, secret scanning, dependency and
+  container scanners all convert into it. That is the point of it.
+- **OSCAL is not "the end of the line".** Its catalog and profile models decide
+  which controls are in scope, which drives what a profile should assert and how
+  it is tagged. Its component definitions carry implementation statements that
+  reference the checks. Assessment results consume HDF; the rest of the model
+  shapes the work before any check runs.
+- **The interesting conversions are bidirectional**, and the useful skills are
+  about crossing between schemas without losing meaning — a severity vocabulary,
+  a control mapping, or a suppression that does not survive the trip is how
+  evidence quietly becomes wrong.
+
+### Target HDF v3
+
+Work here targets **HDF v3** — the component-level shape — rather than v2.
+
+Be explicit about the version in anything that emits or consumes HDF. The name
+is overloaded: different tools in this space use "HDF" for different shapes, and
+the current SAF CLI emits v2. A converter that does not state its output version
+produces a document that a consumer may load, may reject, or may silently read
+as having no results.
+
 ## Where this is going
 
-The through-line is **machine-readable compliance**: getting from a published
-benchmark to attestable evidence without a human retyping anything.
-
-```
-XCCDF / benchmark  ->  executable profile  ->  results  ->  HDF  ->  OSCAL
-     (the rule)         (InSpec / CINC)       (a run)    (normalized)  (evidence)
-```
+The through-line is getting from published guidance to attestable evidence
+without a human retyping anything between schemas.
 
 Planned additions, in roughly the order they pay off:
 
 - **HDF and SAF command-line workflows** — converting, labelling, validating and
-  aggregating results across tools, and what each converter silently gets wrong
+  aggregating results across tools; what each converter silently gets wrong; and
+  handling the v2/v3 distinction deliberately rather than by accident
 - **Static-analysis service integration** — onboarding, quality gates, and
   distinguishing "clean" from "never analysed"
 - **Containerized scanning workloads** — building, signing and pinning the image
   a pipeline runs, and verifying a pin bump changed nothing it should not
-- **Benchmark ingestion** — turning a published benchmark into profile data
-  rather than hand-written controls
-- **OSCAL assembly** — carrying results and provenance into an evidence package
+- **Benchmark ingestion** — turning published XCCDF into profile data rather
+  than hand-written controls
+- **OSCAL assembly** — carrying results and provenance into an evidence package,
+  and using catalog and profile models to scope the checks in the first place
 
 Contributions in any of these are welcome. So are corrections: if a skill states
 something that is not true of your environment, that is a bug worth an issue.
