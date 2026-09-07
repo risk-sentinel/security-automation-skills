@@ -1,0 +1,22 @@
+{
+  "name": "security-automation-skills",
+  "description": "Agent skills for compliance automation: machine-readable standards (XCCDF, HDF, OSCAL), InSpec/CINC profiles, scanning pipelines, and evidence that means something.",
+  "license": "Apache-2.0",
+  "skills": [
+    {
+      "name": "inspec-profile-build",
+      "path": "skills/inspec-profile-build",
+      "description": "Build and verify a compliance profile at scale, where controls are GENERATED from reviewable data files rather than hand-written, with linting that makes silent failure loud and a live-execution gate that proves controls can actually fail. Use when starting a new InSpec or CINC profile, adding many controls from a benchmark or rule catalogue, deciding how to map a rule onto a deployed resource, reviewing a profile that reports Not Applicable more than seems right, or setting up the verification gate for profile work. Also triggers on \"new inspec profile\", \"generate controls\", \"map this benchmark\", \"why is this control not applicable\", \"profile lint\", \"exec validate the profile\". For writing or reviewing a SINGLE control, use the profile-development-rubric skill instead."
+    },
+    {
+      "name": "merge-request",
+      "path": "skills/merge-request",
+      "description": "Run a change from tracked issue to merged pull/merge request under a governed workflow: branch naming, plan approval before code, verification gates, commit and PR text that survives review, and an owner-controlled merge. Use when asked to work an issue, open a PR or MR, land a change on a protected branch, or when a PR is blocked and you need to know why. Also triggers on \"work this issue\", \"raise a PR\", \"open a merge request\", \"why is this PR blocked\", \"can't approve my own PR\", \"ready to merge\". Forge-neutral \u2014 GitHub pull requests and GitLab merge requests."
+    },
+    {
+      "name": "pipeline-hardening",
+      "path": "skills/pipeline-hardening",
+      "description": "Set up branch protection and a scanning pipeline that produces auditable evidence rather than a green tick: required checks that actually report, secret and dependency scanning, static analysis, and normalized findings emitted to an evidence store, run on a pinned and signature-verified container image. Use when adding CI scanning to a repository, standing up branch protection or rulesets, wiring a scanner into a pipeline, mirroring a pipeline between GitHub Actions and GitLab CI, or when a pipeline is green but you suspect it assessed nothing. Also triggers on \"add scanning\", \"set up branch protection\", \"required status checks\", \"harden the pipeline\", \"the scan passed but found nothing\", \"pin the runner image\"."
+    }
+  ]
+}
