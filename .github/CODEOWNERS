@@ -1,0 +1,11 @@
+# Review ownership for this repository.
+#
+# The organization's admins own everything here. That is deliberate rather than
+# a default: these skills are instructions other people's agents will follow, so
+# a wrong assertion is worse than a missing one — it gets acted on. Review is
+# the only thing standing between a confident wrong instruction and its readers.
+#
+# Add narrower ownership below this line as the catalogue grows and specific
+# skills acquire maintainers.
+
+* @clem-field @sm00thindian
