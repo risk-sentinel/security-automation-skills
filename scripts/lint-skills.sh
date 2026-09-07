@@ -93,6 +93,12 @@ if [ "$checked" -eq 0 ]; then
   exit 1
 fi
 
+if python3 scripts/check-manifest.py; then
+  note ok "manifest matches skills/"
+else
+  note FAIL "skills.sh.json does not match skills/"; fail=1
+fi
+
 echo "skills checked: $checked"
 [ "$fail" -eq 0 ] && echo "OK — every skill matches the spec and the portability bar." || echo "ERROR: see failures above."
 exit "$fail"

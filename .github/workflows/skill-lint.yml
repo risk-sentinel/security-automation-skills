@@ -18,29 +18,7 @@ jobs:
     name: Spec and portability
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Validate every skill
         run: ./scripts/lint-skills.sh
-
-      - name: Manifest lists every skill on disk
-        # A skill absent from the manifest is invisible to installers, and the
-        # repository looks smaller than it is. A manifest entry with no skill
-        # behind it is worse: it installs nothing and reports success.
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import json, pathlib, sys
-          manifest = json.loads(pathlib.Path("skills.sh.json").read_text())
-          listed = {s["name"] for s in manifest["skills"]}
-          on_disk = {d.name for d in pathlib.Path("skills").iterdir() if d.is_dir()}
-          if not on_disk:
-              sys.exit("no skills on disk — refusing to pass")
-          missing = on_disk - listed
-          phantom = listed - on_disk
-          if missing:
-              sys.exit(f"on disk but not in skills.sh.json: {sorted(missing)}")
-          if phantom:
-              sys.exit(f"in skills.sh.json but not on disk: {sorted(phantom)}")
-          print(f"manifest and disk agree on {len(on_disk)} skill(s)")
-          PY
