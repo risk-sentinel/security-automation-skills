@@ -42,20 +42,26 @@ def layers_for(repo):
     sys.exit(f"{repo} is not listed in board-memories/repos.tsv")
 
 
-def main():
-    args = [a for a in sys.argv[1:] if a != "--apply"]
-    if len(args) != 2:
-        sys.exit(__doc__)
-    repo, board = args
-    apply = "--apply" in sys.argv
+class Board:
+    """The beads board in one repository's clone."""
 
-    def bd(*a):
-        r = subprocess.run(["bd", *a], cwd=board, capture_output=True, text=True)
+    def __init__(self, path):
+        self.path = path
+
+    def bd(self, *a):
+        r = subprocess.run(["bd", *a], cwd=self.path, capture_output=True, text=True)
         if r.returncode:
             sys.exit(f"bd {a[0]} failed: {r.stderr.strip()[:300]}")
         return r.stdout
 
-    layers = layers_for(repo)
+    def memories(self):
+        current = json.loads(self.bd("memories", "--json") or "{}")
+        if isinstance(current, list):
+            current = {m.get("key"): m.get("content") or m.get("value") for m in current}
+        return current
+
+
+def wanted_for(layers):
     wanted = rows(ROOT / "org.tsv")
     for layer in layers:
         wanted += rows(ROOT / "layers" / f"{layer}.tsv")
@@ -63,22 +69,41 @@ def main():
     dupes = sorted({k for k in keys if keys.count(k) > 1})
     if dupes:
         sys.exit(f"keys listed more than once: {', '.join(dupes)}")
+    return wanted
 
-    bd("dolt", "pull")
-    current = json.loads(bd("memories", "--json") or "{}")
-    if isinstance(current, list):
-        current = {m.get("key"): m.get("content") or m.get("value") for m in current}
 
-    changes = [(k, t, "add" if k not in current else "update")
-               for k, t in wanted if current.get(k) != t]
+def changes_needed(wanted, current):
+    return [(k, t, "add" if k not in current else "update")
+            for k, t in wanted if current.get(k) != t]
+
+
+def outcome(changes, apply):
+    if not changes:
+        return "in sync"
+    if apply:
+        return "applied and pushed"
+    return "would change"
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != "--apply"]
+    if len(args) != 2:
+        sys.exit(__doc__)
+    repo, path = args
+    apply = "--apply" in sys.argv
+
+    layers = layers_for(repo)
+    wanted = wanted_for(layers)
+    board = Board(path)
+    board.bd("dolt", "pull")
+    changes = changes_needed(wanted, board.memories())
     for k, _, what in changes:
         print(f"{what}: {k}")
     if apply and changes:
         for k, t, _ in changes:
-            bd("remember", t, "--key", k)
-        bd("dolt", "push")
-    state = "applied and pushed" if apply and changes else ("would change" if changes else "in sync")
-    print(f"{repo} (org + {', '.join(layers) or 'no layers'}): {len(changes)} {state}")
+            board.bd("remember", t, "--key", k)
+        board.bd("dolt", "push")
+    print(f"{repo} (org + {', '.join(layers) or 'no layers'}): {len(changes)} {outcome(changes, apply)}")
 
 
 if __name__ == "__main__":
