@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "security_automation_skills",
+  "project_id": "afed4045-18c1-488c-af7c-255c091fcbdd"
+}
