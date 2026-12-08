@@ -100,10 +100,16 @@ working agreements.
 
 2. **Fetch the board** from inside the clone: `bd bootstrap`. It finds the board in
    `refs/dolt/data` and sets the clone up to pull and push it. It never deletes
-   existing data.
+   existing data, and that cuts both ways: if the clone already has a local
+   database, it reports "Database already exists … Nothing to do." and fetches
+   nothing (see step 4).
 3. **Set your role**: `git config beads.role maintainer` if you can push to this
    repository, or `git config beads.role contributor` if you work from a fork.
-4. **Check it worked**: `bd ready` lists cards.
+4. **Check it worked**: `bd list --all` lists cards, closed ones included. Use
+   this rather than `bd ready`, which is empty on a healthy board whenever every
+   open card is claimed or blocked. If `bd list --all` is empty, the clone has a
+   local database that was never connected to the board. Move it aside and fetch
+   again: `mv .beads/embeddeddolt .beads/embeddeddolt.aside && bd bootstrap`.
 
 A coding agent picks the board up by itself: the session-start hook in
 `.claude/settings.json` runs `bd prime`. If `bd` is not installed the hook does
@@ -119,7 +125,7 @@ nothing, silently, and the agent starts without the board, so install `bd` first
 | One card in full: plan, notes, dependencies | `bd show <id>` |
 | Cards matching some text | `bd search "<text>"` |
 | An overview with counts | `bd status` |
-| What blocks what | `bd graph` |
+| What blocks what | `bd graph --all`, or `bd graph <id>` for one card |
 | A card's history | `bd history <id>` |
 | The working agreements | `bd memories`, or `bd memories <keyword>` |
 | The workflow and agreements in one page | `bd prime` |
@@ -149,6 +155,8 @@ bd list --all --json | jq -r '.[] | select(.external_ref|tostring|endswith("/iss
   |---|---|
   | task, feature | `## Acceptance Criteria`, `## Plan`, `## Test Plan` |
   | bug | `## Steps to Reproduce`, `## Acceptance Criteria`, `## Plan`, `## Test Plan` |
+  | epic | `## Success Criteria` |
+  | chore | none required |
 
   A longer plan, and the decisions made on it, go in the card's design field:
   `bd update <id> --design-file <file>`.
