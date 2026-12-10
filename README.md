@@ -37,6 +37,8 @@ Every skill here is organized around making that failure visible.
 | [`inspec-profile-build`](skills/inspec-profile-build) | Building or reviewing a compliance profile at scale — controls generated from reviewable data, linting that makes silent failure loud, and an execution gate that proves controls can actually fail |
 | [`pipeline-hardening`](skills/pipeline-hardening) | Standing up branch protection and scanning that emits auditable evidence — required checks that actually report, pinned and signature-verified runner images, forge-aware for GitHub Actions and GitLab CI |
 | [`merge-request`](skills/merge-request) | Landing a change through a governed workflow — plan approval before code, verification gates, and an owner-controlled merge |
+| [`work-card`](skills/work-card) | Writing a work card whose acceptance criteria can fail — one template for every card, scope stated both ways, and a definition of done taken from the kind of repository |
+| [`acceptance-gate`](skills/acceptance-gate) | Closing a card only on an independent review — a gate that blocks close from the moment the card is claimed, a reviewer with no stake in closing, and a bound that keeps the review to minutes |
 
 ## Installing
 

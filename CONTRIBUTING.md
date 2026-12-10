@@ -155,12 +155,23 @@ bd list --all --json | jq -r '.[] | select(.external_ref|tostring|endswith("/iss
   |---|---|
   | task, feature | `## Acceptance Criteria`, `## Plan`, `## Test Plan` |
   | bug | `## Steps to Reproduce`, `## Acceptance Criteria`, `## Plan`, `## Test Plan` |
-  | epic | `## Success Criteria` |
-  | chore | none required |
+  | epic | `## Success Criteria` (or `## Acceptance Criteria`) |
+  | story | `## Acceptance Criteria` |
+  | decision | `## Decision`, `## Rationale`, `## Alternatives Considered` |
+  | spike | `## Goal`, `## Findings` |
+  | milestone, chore | none required |
 
   A longer plan, and the decisions made on it, go in the card's design field:
   `bd update <id> --design-file <file>`.
-- When the issue closes, close its card: `bd close <id> --reason "<what was done>"`.
+- Write every card except a chore from the template in the
+  [`work-card`](skills/work-card) skill; it carries the sections above. When you
+  claim one, also create its gate, a separate step:
+  `bd gate create --type=human --blocks <id> --reason="AC verification required: independent review of every criterion before close"`.
+  The gate blocks `bd close` until an independent review of the card's acceptance
+  criteria passes and resolves it ([`acceptance-gate`](skills/acceptance-gate)).
+  Chores get no gate.
+- When the issue closes, and the card's gate is resolved, close its card:
+  `bd close <id> --reason "<what was done>"`.
 - Memories shared by every board are not edited here; see
   [`board-memories/README.md`](board-memories/README.md).
 

@@ -4,6 +4,11 @@
   "license": "Apache-2.0",
   "skills": [
     {
+      "name": "acceptance-gate",
+      "path": "skills/acceptance-gate",
+      "description": "Close a beads card only on an independent review of its acceptance criteria: a gate placed when the card is claimed blocks bd close, a reviewer with no stake in closing checks every criterion against the diff, the design section and the test output, and only a PASS resolves the gate. Bounded so the review takes minutes, not an afternoon. Use when a card's work is written and you are about to propose a commit, before closing any card that is not a chore, when bd close refuses with \"cannot close blocked issue\", or when deciding how thorough an acceptance review should be. Also triggers on \"verify the ACs\", \"AC review\", \"ready to close\", \"resolve the gate\". To write the card and its criteria, use the work-card skill."
+    },
+    {
       "name": "inspec-profile-build",
       "path": "skills/inspec-profile-build",
       "description": "Build and verify a compliance profile at scale, where controls are GENERATED from reviewable data files rather than hand-written, with linting that makes silent failure loud and a live-execution gate that proves controls can actually fail. Use when starting a new InSpec or CINC profile, adding many controls from a benchmark or rule catalogue, deciding how to map a rule onto a deployed resource, reviewing a profile that reports Not Applicable more than seems right, or setting up the verification gate for profile work. Also triggers on \"new inspec profile\", \"generate controls\", \"map this benchmark\", \"why is this control not applicable\", \"profile lint\", \"exec validate the profile\". For writing or reviewing a SINGLE control, use the profile-development-rubric skill instead."
@@ -17,6 +22,11 @@
       "name": "pipeline-hardening",
       "path": "skills/pipeline-hardening",
       "description": "Set up branch protection and a scanning pipeline that produces auditable evidence rather than a green tick: required checks that actually report, secret and dependency scanning, static analysis, and normalized findings emitted to an evidence store, run on a pinned and signature-verified container image. Use when adding CI scanning to a repository, standing up branch protection or rulesets, wiring a scanner into a pipeline, mirroring a pipeline between GitHub Actions and GitLab CI, or when a pipeline is green but you suspect it assessed nothing. Also triggers on \"add scanning\", \"set up branch protection\", \"required status checks\", \"harden the pipeline\", \"the scan passed but found nothing\", \"pin the runner image\"."
+    },
+    {
+      "name": "work-card",
+      "path": "skills/work-card",
+      "description": "Write a beads work card that an independent reviewer can check: one template for every card (Files, Plan, First failing test, acceptance criteria that can fail, Test Plan, Decision points, Anti-patterns, NOT in scope, Before closing), a gate at claim, and a definition of done taken from the kind of repository the card belongs to. Use when creating a card with bd create, turning an issue into a card, fixing a card that does not follow the template, or claiming a card. Also triggers on \"create a card\", \"write the acceptance criteria\", \"card this up\", \"fix this card\". Whether a card is done or ready to close is the acceptance-gate skill."
     }
   ]
 }
